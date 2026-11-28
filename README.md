@@ -2,7 +2,7 @@
 
 Il classico Snake, scritto da zero in **HTML, CSS e JavaScript puri**, senza librerie né framework. Si gioca da computer e da smartphone.
 
-**▶ [Gioca ora](https://TUO-UTENTE.github.io/snake-2.0/)** · [Versione su Altervista](https://italiasnake.altervista.org/)
+**▶ [Gioca ora](https://Cuono03.github.io/Snake-2.0/)** · [Versione su Altervista](https://italiasnake.altervista.org/)
 
 ![Schermata di gioco](docs/screenshot.jpg)
 
@@ -19,13 +19,13 @@ Il classico Snake, scritto da zero in **HTML, CSS e JavaScript puri**, senza lib
 
 ## Comandi
 
-| Azione | Tastiera | Touch |
-| --- | --- | --- |
-| Muoversi | Frecce o W A S D | Swipe o croce direzionale |
-| Pausa / riprendi | Spazio, P o Esc | Pulsante centrale della croce |
-| Iniziare | Invio | Pulsante centrale della croce |
-| Cambiare velocità (nel menu) | + e − | Pulsanti + e − |
-| Audio on/off | M | Pulsante 🔊 |
+| Azione                       | Tastiera         | Touch                         |
+| ---------------------------- | ---------------- | ----------------------------- |
+| Muoversi                     | Frecce o W A S D | Swipe o croce direzionale     |
+| Pausa / riprendi             | Spazio, P o Esc  | Pulsante centrale della croce |
+| Iniziare                     | Invio            | Pulsante centrale della croce |
+| Cambiare velocità (nel menu) | + e −            | Pulsanti + e −                |
+| Audio on/off                 | M                | Pulsante 🔊                   |
 
 ## Come funziona
 
