@@ -1,0 +1,530 @@
+/* Importa il font "Inter" da Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+
+/* Definisce variabili CSS globali (custom properties) per un facile riutilizzo e modifica dei temi */
+:root {
+  --primaryColor: rgb(
+    127,
+    255,
+    212
+  ); /* Colore primario utilizzato per lo sfondo */
+  --borderColor: black; /* Colore dei bordi */
+  --borderBold: 0.3em; /* Spessore dei bordi */
+  --borderRadius: 1em; /* Raggio degli angoli arrotondati */
+  --shadowColor: rgba(0, 0, 0, 0.4); /* Colore delle ombre */
+}
+
+/* Stili globali applicati a tutti gli elementi (*) */
+* {
+  box-sizing: border-box; /* Include padding e border nel calcolo della larghezza e altezza totale dell'elemento */
+  font-family: "Inter"; /* Imposta il font di default a "Inter" */
+  margin: 0; /* Rimuove i margini di default */
+  user-select: none; /* Impedisce la selezione del testo da parte dell'utente */
+  font-size: max(
+    5px,
+    2vmin
+  ); /* Dimensione del font responsive, minimo 5px o 2% della dimensione minima del viewport */
+  letter-spacing: 1px; /* Spaziatura tra le lettere */
+}
+
+/* Stili per il corpo della pagina */
+body {
+  height: 100vh; /* Altezza pari al 100% dell'altezza del viewport */
+  background-color: var(--primaryColor); /* Colore di sfondo primario */
+  width: 100%; /* Larghezza pari al 100% */
+  display: flex; /* Abilita il layout flexbox */
+  flex-direction: column; /* Dispone gli elementi figli in colonna */
+  justify-content: center; /* Centra gli elementi figli verticalmente */
+  align-items: center; /* Centra gli elementi figli orizzontalmente */
+  gap: 5%; /* Spazio tra gli elementi figli */
+  overflow: hidden; /* Niente barre di scorrimento */
+  touch-action: none; /* Gli swipe muovono il serpente, non la pagina */
+}
+
+/* Stili per l'elemento del punteggio */
+#score {
+  width: 60vmin;
+  gap: 2em; /* Larghezza pari al 50% della dimensione minima del viewport */
+  aspect-ratio: 6; /* Rapporto d'aspetto larghezza/altezza di 6:1 */
+  border: var(--borderBold) solid var(--borderColor); /* Bordo con spessore e colore definiti nelle variabili */
+  border-radius: var(--borderRadius); /* Angoli arrotondati */
+  background-color: rgb(80, 160, 130); /* Colore di sfondo specifico */
+  box-shadow: 0px 10px 10px 0px var(--shadowColor); /* Ombra esterna */
+}
+
+/* Stili per il testo del punteggio all'interno di #score */
+#score span {
+  font-weight: 800; /* Spessore del font */
+  font-size: 2em; /* Dimensione del font relativa al genitore */
+}
+#score .record {
+  font-size: 1.3em;
+  opacity: 0.75;
+}
+
+/* Classe di utilità per centrare elementi con flexbox */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Stili per l'area di gioco */
+#playground {
+  margin-bottom: 2em; /* Margine inferiore */
+  aspect-ratio: 1; /* Rapporto d'aspetto 1:1 (quadrato) */
+  background-color: white; /* Colore di sfondo */
+  position: relative; /* Necessario per posizionare elementi figli in modo assoluto rispetto a questo */
+  box-shadow: inset 0px 0px 5px 2px var(--shadowColor); /* Ombra interna */
+  --tick: 99ms; /* Durata di un passo, aggiornata da JS in base alla velocità */
+}
+
+/* Durante reset/resize gli elementi si teletrasportano senza animazione */
+#playground.no-anim *,
+#playground.no-anim {
+  transition: none !important;
+}
+
+/* Overlay di pausa */
+#pausa {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  flex-direction: column;
+  gap: 1em;
+  background-color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+#pausa strong {
+  font-size: 3em;
+  font-weight: 900;
+}
+
+/* Stili per i segmenti del corpo del serpente */
+.corpo {
+  position: absolute; /* Posizionamento assoluto rispetto al #playground */
+  /* Lato della cella in pixel interi, calcolato da main.js (--cella).
+     Prima che il JS parta vale 3vmin. Il +1px con margine -0.5px fa
+     sovrapporre leggermente i pezzi: così tra uno e l'altro non resta
+     mai una riga vuota, su nessuno schermo. */
+  width: calc(var(--cella, 3vmin) + 1px);
+  height: calc(var(--cella, 3vmin) + 1px);
+  margin: -0.5px;
+  /* background-color: green; -- Rimosso il colore di sfondo verde */
+  /* Transizioni fluide per le proprietà top e left quando cambiano */
+  background-image: url("corpo.svg"); /* Imposta l'immagine di sfondo */
+  background-size: cover; /* Assicura che l'immagine copra l'intero segmento */
+  background-position: center; /* Centra l'immagine nel segmento */
+  transition:
+    left var(--tick) linear,
+    top var(--tick) linear;
+}
+
+/* Stili specifici per l'ultimo segmento del corpo (coda) */
+#playground .corpo:last-child {
+  /* Arrotonda solo gli angoli inferiori per dare l'effetto di una coda */
+  border-radius: 0 0 50px 50px;
+}
+
+/* Stili per la testa del serpente */
+#testa {
+  top: 0px; /* Posizione iniziale verticale */
+  left: 0px; /* Posizione iniziale orizzontale */
+  /* Transizione per tutte le proprietà (top, left, transform) */
+  /* 'all' è stato sostituito nella versione precedente per transizioni più specifiche */
+  /* La transizione attuale (dal diff precedente) è: */
+  /* transition: top 0.099s linear, left 0.099s linear, transform 0.15s ease-out; */
+  transition:
+    left var(--tick) linear,
+    top var(--tick) linear,
+    transform 0.15s ease-out;
+
+  overflow: visible; /* Permette all'immagine della testa di sporgere */
+  z-index: 100; /* Assicura che la testa sia sopra gli altri elementi del corpo */
+  display: flex; /* Per centrare l'immagine, se necessario */
+  justify-content: center; /* Centra orizzontalmente l'immagine */
+  transform-origin: 50% 50%; /* Il punto di rotazione è il centro dell'elemento */
+  background: none; /* Rimuove il colore di sfondo */
+  background-color: transparent; /* Sfondo trasparente (l'immagine fa da visual) */
+  box-shadow: 0px 0px 0px 0px transparent;
+}
+/* Stili per l'immagine della testa del serpente */
+#testa img {
+  width: 140%; /* Immagine leggermente più grande del contenitore per un effetto visivo */
+  position: absolute; /* Posizionamento assoluto rispetto a #testa */
+  top: -50%; /* Sposta l'immagine verso l'alto per centrarla meglio (dipende dalle dimensioni dell'immagine) */
+}
+
+/* Stili per la mela */
+#mela {
+  position: absolute; /* Posizionamento assoluto rispetto al #playground */
+  width: var(--cella, 3vmin); /* Stessa misura delle celle della griglia */
+  height: var(--cella, 3vmin);
+  /* background-color: red; -- Rimosso, l'immagine ha i suoi colori */
+  background-image: url("mela.svg"); /* Usa l'immagine SVG */
+  background-size: contain; /* Adatta l'immagine all'interno dell'elemento mantenendo le proporzioni */
+  background-repeat: no-repeat; /* Evita la ripetizione dell'immagine */
+  background-position: center; /* Centra l'immagine */
+  overflow: visible;
+}
+
+/* Stili per l'emoji della mela (usando un pseudo-elemento ::after) */
+/*
+#mela::after {
+content: "🍎";
+height: 50%;
+aspect-ratio: 1;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+*/
+/* Stili per il bordo esterno del playground (usando uno pseudo-elemento ::after) */
+#playground::after {
+  content: ""; /* Contenuto vuoto, serve solo per lo stile */
+  position: absolute; /* Posizionamento assoluto */
+  background-color: white; /* Colore di sfondo */
+  inset: calc(
+    var(--borderBold) * -4
+  ); /* Crea uno spazio attorno al playground per il bordo */
+  z-index: -1; /* Posiziona dietro al #playground */
+  border-radius: var(--borderRadius); /* Angoli arrotondati */
+  border: var(--borderBold) solid var(--borderColor); /* Bordo effettivo */
+  box-shadow: 0px 10px 10px 0px var(--shadowColor); /* Ombra esterna */
+}
+
+/* Stili per le schermate di start e game-over (inizialmente nascoste) */
+#start,
+#game-over {
+  display: none; /* Nascosto di default, verrà mostrato via JavaScript */
+  position: absolute; /* Sovrapposto al resto del contenuto */
+  width: 95vmin; /* Larghezza */
+  aspect-ratio: 2; /* Rapporto d'aspetto */
+  border: var(--borderBold) solid var(--borderColor); /* Bordo */
+  border-radius: var(--borderRadius); /* Angoli arrotondati */
+  background-color: rgb(80, 160, 130); /* Colore di sfondo */
+  box-shadow: 0px 10px 10px 0px var(--shadowColor); /* Ombra */
+  z-index: 200; /* Sopra al campo di gioco */
+}
+
+/* Schermata di game over */
+#game-over {
+  flex-direction: column;
+  gap: 8%;
+}
+#game-over h2 {
+  font-size: 4em;
+  font-weight: 900;
+}
+#game-over p {
+  font-size: 1.6em;
+  font-weight: 600;
+}
+#game-over .bottoni {
+  display: flex;
+  gap: 1em;
+  width: 70%;
+  justify-content: center;
+}
+#game-over button {
+  width: 40%;
+  aspect-ratio: 4;
+  font-size: 1.3em;
+}
+
+/* Suggerimento comandi */
+.hint {
+  font-size: 1em;
+  opacity: 0.75;
+  width: 80%;
+}
+
+/* Stili specifici per la schermata di start */
+#start {
+  /* display: none; // Già definito sopra, qui potrebbe essere flex per quando visibile */
+  flex-direction: column; /* Elementi interni in colonna */
+  gap: 10%; /* Spazio tra elementi interni */
+}
+
+/* Stili per la sezione di selezione della velocità */
+#velocity {
+  width: 100%; /* Larghezza piena */
+  gap: 1%; /* Spazio tra gli elementi (span, button) */
+}
+
+/* Stili per il testo nella sezione velocità */
+#velocity span {
+  font-size: 1.2em;
+  font-weight: 600;
+}
+/* Stili per i bottoni +/- della velocità */
+#velocity button {
+  height: 110%;
+  aspect-ratio: 1;
+}
+
+/* Stili per l'elemento di esempio della velocità */
+#esempioVelocita {
+  width: 30%;
+  height: 200%;
+  background-color: white;
+  border: var(--borderBold) solid var(--borderColor);
+  border-radius: var(--borderRadius);
+  box-shadow: inset 0px 0px 5px 3px var(--shadowColor); /* Ombra interna */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Quadratino che mostra la velocità scelta */
+#testaEsempio {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  height: 90%;
+  aspect-ratio: 1/2;
+  background-image: url("testa.png");
+  transform: rotate(90deg);
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* Stili generici per i bottoni delle schermate */
+.overlay button {
+  border: 2px solid var(--borderColor);
+  border-radius: 0.5em;
+  font-weight: 900;
+  cursor: pointer; /* Cursore a manina */
+  transition: 0.2s; /* Transizione per l'effetto hover */
+}
+
+/* Stili specifici per il bottone "Inizia a giocare" */
+#start > button {
+  /* Selettore per il bottone figlio diretto di #start */
+  width: 30%;
+  aspect-ratio: 4;
+  font-size: 1.3em;
+}
+
+/* Effetto hover per i bottoni in #start */
+.overlay button:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.5); /* Leggera trasparenza bianca */
+}
+.overlay button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ===== Effetti ===== */
+
+/* Pulsante audio in alto a destra */
+#btn-audio {
+  position: fixed;
+  top: 1em;
+  right: 1em;
+  width: 3em;
+  aspect-ratio: 1;
+  font-size: 1.5em;
+  border: 2px solid var(--borderColor);
+  border-radius: 0.5em;
+  background-color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  z-index: 300;
+}
+#btn-audio:hover {
+  background-color: white;
+}
+
+/* Il punteggio "salta" quando aumenta */
+#score span.bump {
+  animation: bump 0.25s ease-out;
+  display: inline-block;
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.3);
+    color: white;
+  }
+}
+
+/* La mela nuova spunta con un rimbalzo */
+#mela.spunta {
+  animation: spunta 0.35s cubic-bezier(0.3, 1.8, 0.6, 1);
+}
+@keyframes spunta {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Particelle quando si mangia */
+.particella {
+  position: absolute;
+  width: 0.9vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 120;
+  translate: -50% -50%;
+  animation: esplodi 0.5s ease-out forwards;
+}
+@keyframes esplodi {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* "+1" che sale */
+.fluttuante {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 2em;
+  font-weight: 900;
+  color: rgb(40, 120, 90);
+  pointer-events: none;
+  z-index: 130;
+  animation: sali 0.7s ease-out forwards;
+}
+@keyframes sali {
+  to {
+    transform: translateY(-4vmin);
+    opacity: 0;
+  }
+}
+
+/* Campo che trema quando si perde */
+#playground.scossa {
+  animation: scossa 0.4s;
+}
+@keyframes scossa {
+  20% {
+    transform: translate(-1vmin, 0.5vmin);
+  }
+  40% {
+    transform: translate(1vmin, -0.5vmin);
+  }
+  60% {
+    transform: translate(-0.6vmin, 0.3vmin);
+  }
+  80% {
+    transform: translate(0.4vmin, 0);
+  }
+}
+
+/* Testa che lampeggia di rosso dopo lo scontro */
+#testa.colpita img {
+  animation: colpita 0.2s 3 steps(1);
+  filter: drop-shadow(0 0 0.5vmin red);
+}
+@keyframes colpita {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Pannello di game over che entra dall'alto */
+#game-over.entra {
+  animation: entra 0.35s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+@keyframes entra {
+  from {
+    transform: translateY(-10vmin) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* Titolo "arcobaleno" quando si fa il record */
+#go-titolo.nuovo-record {
+  animation: festa 0.8s linear infinite;
+}
+@keyframes festa {
+  0%,
+  100% {
+    color: #fff176;
+  }
+  50% {
+    color: white;
+  }
+}
+
+/* ===== Croce direzionale (solo touch) ===== */
+#dpad {
+  display: none;
+  grid-template-areas:
+    ". su ."
+    "sinistra centro destra"
+    ". giu .";
+  grid-template-columns: repeat(3, 18vmin);
+  grid-template-rows: repeat(3, 18vmin);
+  gap: 1.5vmin;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#dpad button {
+  font-size: 5vmin;
+  border: var(--borderBold) solid var(--borderColor);
+  border-radius: var(--borderRadius);
+  background-color: rgb(80, 160, 130);
+  box-shadow: 0px 6px 0px 0px var(--shadowColor);
+  cursor: pointer;
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+/* Effetto "pulsante premuto" */
+#dpad button.premuto {
+  transform: translateY(5px);
+  box-shadow: 0px 1px 0px 0px var(--shadowColor);
+  background-color: rgb(110, 190, 160);
+}
+#dpad .su {
+  grid-area: su;
+}
+#dpad .giu {
+  grid-area: giu;
+}
+#dpad .sinistra {
+  grid-area: sinistra;
+}
+#dpad .destra {
+  grid-area: destra;
+}
+#dpad .centro {
+  grid-area: centro;
+  font-size: 3.5vmin;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Compare solo su dispositivi con schermo touch */
+@media (hover: none) and (pointer: coarse) {
+  #dpad {
+    display: grid;
+  }
+  body {
+    gap: 3%;
+    padding-bottom: 25%;
+  }
+  #playground {
+    margin-bottom: 1em;
+  }
+}
+/* Smartphone in orizzontale: la croce va di lato, a destra */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  #dpad {
+    position: fixed;
+    right: 3vw;
+    bottom: 5vh;
+    grid-template-columns: repeat(3, 20vmin);
+    grid-template-rows: repeat(3, 20vmin);
+  }
+}
+
+/* Chi preferisce meno movimento non vede scosse e rimbalzi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

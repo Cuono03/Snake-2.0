@@ -1,0 +1,12 @@
+# Copie di sicurezza della versione precedente: non servono nel repository
+backup/
+
+# File di sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Impostazioni locali di editor e strumenti
+.vscode/
+.idea/
+.claude/

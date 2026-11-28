@@ -1,0 +1,27 @@
+<svg width="100" height="110" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Definiamo un filtro per l'ombra -->
+    <filter id="melaOmbra" x="-20%" y="-20%" width="140%" height="140%">
+      <!-- 
+        dx, dy: spostamento dell'ombra sull'asse x e y.
+        stdDeviation: quanto deve essere sfocata l'ombra.
+        flood-color: colore dell'ombra.
+        flood-opacity: trasparenza dell'ombra.
+        Questi valori cercano di essere simili all'ombra del corpo del serpente.
+      -->
+      <feDropShadow dx="8" dy="10" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Applichiamo il filtro a un gruppo che contiene tutti gli elementi della mela -->
+  <g filter="url(#melaOmbra)">
+    <!-- Corpo della mela -->
+    <path d="M 50,20 C 20,20 10,40 10,60 C 10,90 40,100 50,100 C 60,100 90,90 90,60 C 90,40 80,20 50,20 Z" fill="#FF4136"/>
+    <!-- Piccola indentatura in alto -->
+    <path d="M 50,20 C 55,28 45,28 50,20 Z" fill="#D63027"/>
+    <!-- Gambo -->
+    <rect x="47" y="5" width="6" height="20" rx="3" ry="3" fill="#795548"/>
+    <!-- Foglia -->
+    <ellipse cx="60" cy="15" rx="12" ry="6" fill="#4CAF50" transform="rotate(30 60 15)"/>
+  </g>
+</svg>

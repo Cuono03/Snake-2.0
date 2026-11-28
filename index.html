@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Dichiarazione del tipo di documento HTML5 -->
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Specifica la codifica dei caratteri UTF-8, per supportare un'ampia gamma di caratteri -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Configura il viewport per un design responsive, adattando la larghezza alla larghezza del dispositivo e impostando lo zoom iniziale -->
+    <title>Snake 2.0</title>
+    <link rel="icon" href="Testa.ico" />
+    <!-- Titolo della pagina visualizzato nella scheda del browser -->
+    <link rel="stylesheet" href="Style.css" />
+  </head>
+  <body>
+    <!-- Attiva/disattiva l'audio (anche col tasto M) -->
+    <button id="btn-audio" class="flex-center">🔊</button>
+    <!-- Contenitore per visualizzare il punteggio -->
+    <div class="flex-center" id="score"><span>Score : 0</span></div>
+    <!-- Area di gioco principale -->
+    <div id="playground">
+      <!-- Elemento per la mela -->
+      <span id="mela"></span>
+      <!-- Overlay mostrato durante la pausa -->
+      <div class="flex-center" id="pausa">
+        <strong>Pausa</strong>
+        <span>Premi Spazio o tocca per riprendere</span>
+      </div>
+      <!-- Elemento per la testa del serpente, che contiene un'immagine -->
+      <span class="corpo" id="testa"
+        ><img src="testa.png" alt="Testa del serpente"
+      /></span>
+      <!-- I segmenti del corpo del serpente verranno aggiunti qui dinamicamente da JavaScript -->
+    </div>
+    <!-- Croce direzionale per smartphone e tablet (visibile solo sui dispositivi touch) -->
+    <div id="dpad">
+      <button data-dir="top" class="su" aria-label="Su">▲</button>
+      <button data-dir="left" class="sinistra" aria-label="Sinistra">◀</button>
+      <button id="btn-pausa" class="centro" aria-label="Pausa">❚❚</button>
+      <button data-dir="right" class="destra" aria-label="Destra">▶</button>
+      <button data-dir="bottom" class="giu" aria-label="Giù">▼</button>
+    </div>
+    <!-- Schermata di avvio del gioco (inizialmente nascosta) -->
+    <div class="flex-center overlay" id="start">
+      <!-- Sezione per la selezione della velocità -->
+      <div class="flex-center" id="velocity">
+        <span>Velocità</span>
+        <button id="btn-meno" aria-label="Diminuisci velocità">-</button>
+        <span id="velocità">5</span>
+        <!-- Valore iniziale della velocità -->
+        <button id="btn-piu" aria-label="Aumenta velocità">+</button>
+        <!-- Contenitore per un esempio visivo della velocità -->
+        <div id="esempioVelocita"><span id="testaEsempio"></span></div>
+      </div>
+      <!-- Bottone per iniziare il gioco -->
+      <button id="btn-start">Inizia a giocare</button>
+      <span class="hint"
+        >-Frecce / WASD o swipe per muoverti <br />
+        -Spazio per la pausa <br />
+        -M per l'audio <br />
+        -Invio per iniziare</span
+      >
+    </div>
+    <!-- Contenitore per la schermata di game over (inizialmente nascosta) -->
+    <div class="flex-center overlay" id="game-over">
+      <h2 id="go-titolo">Hai perso!</h2>
+      <p id="go-punteggio"></p>
+      <div class="bottoni">
+        <button id="btn-rigioca">Rigioca</button>
+        <button id="btn-menu">Menu</button>
+      </div>
+    </div>
+    <!-- Inclusione del file JavaScript principale -->
+    <script src="main.js"></script>
+  </body>
+</html>
